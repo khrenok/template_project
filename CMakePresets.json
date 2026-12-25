@@ -55,5 +55,39 @@
         { "name": "nrf52840-release", "configurePreset": "nrf52840-release" },
         { "name": "stm32-debug", "configurePreset": "stm32-debug" },
         { "name": "stm32-release", "configurePreset": "stm32-release" }
+    ],
+    "workflowPresets": [
+        {
+            "name": "nrf52840-debug",
+            "displayName": "nRF52840 · configure + build (debug)",
+            "steps": [
+                { "type": "configure", "name": "nrf52840-debug" },
+                { "type": "build", "name": "nrf52840-debug" }
+            ]
+        },
+        {
+            "name": "nrf52840-release",
+            "displayName": "nRF52840 · configure + build (release)",
+            "steps": [
+                { "type": "configure", "name": "nrf52840-release" },
+                { "type": "build", "name": "nrf52840-release" }
+            ]
+        },
+        {
+            "name": "stm32-debug",
+            "displayName": "STM32F407 · configure + build (debug)",
+            "steps": [
+                { "type": "configure", "name": "stm32-debug" },
+                { "type": "build", "name": "stm32-debug" }
+            ]
+        },
+        {
+            "name": "stm32-release",
+            "displayName": "STM32F407 · configure + build (release)",
+            "steps": [
+                { "type": "configure", "name": "stm32-release" },
+                { "type": "build", "name": "stm32-release" }
+            ]
+        }
     ]
 }

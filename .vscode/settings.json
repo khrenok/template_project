@@ -1,0 +1,18 @@
+{
+    "cmake.configureOnOpen": false,
+    "C_Cpp.default.compilerPath": "arm-none-eabi-gcc",
+    "C_Cpp.default.cStandard": "c11",
+    "C_Cpp.default.cppStandard": "c++17",
+    "C_Cpp.default.intelliSenseMode": "gcc-arm",
+    "files.associations": {
+        "sdk_config.h": "c",
+        "SEGGER_RTT.h": "c",
+        "bsp_config.h": "c"
+    },
+    "cortex-debug.gdbPath.linux": "arm-none-eabi-gdb",
+    "cortex-debug.gdbPath.osx": "arm-none-eabi-gdb",
+    "cortex-debug.gdbPath.windows": "arm-none-eabi-gdb.exe",
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4,
+    "files.eol": "\n"
+}

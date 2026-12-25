@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Проверочная сборка всех пресетов Этапа 1.
+# Проверочная сборка всех пресетов (Этап 2: C++17 + SEGGER RTT).
 # Использование: ./scripts/build_all.sh [--clean]
-# Требует: cmake>=3.20, ninja, arm-none-eabi-gcc в PATH.
+# Требует: cmake>=3.20, ninja, arm-none-eabi-gcc И arm-none-eabi-g++ в PATH.
 # ==============================================================================
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -18,6 +18,7 @@ echo ">>> Проверка инструментов ..."
 command -v cmake            >/dev/null || { echo "cmake не найден";            exit 1; }
 command -v ninja            >/dev/null || { echo "ninja не найден";            exit 1; }
 command -v arm-none-eabi-gcc >/dev/null || { echo "arm-none-eabi-gcc не найден"; exit 1; }
+command -v arm-none-eabi-g++ >/dev/null || { echo "arm-none-eabi-g++ не найден (Этап 2: нужен C++)"; exit 1; }
 
 echo ">>> Проверка SDK-сабмодулей ..."
 [[ -f sdk/nrf5_sdk/modules/nrfx/mdk/gcc_startup_nrf52840.S ]] \
@@ -40,14 +41,14 @@ for p in "${PRESETS[@]}"; do
 done
 
 echo
-echo ">>> Итоговые размеры (критерий Этапа 1: flash < 5 КБ = 5120 б):"
+echo ">>> Итоговые размеры (критерий Этапа 2: flash < 8 КБ = 8192 б, C++17 + RTT):"
 for p in "${PRESETS[@]}"; do
     # glob в [[ -f ]] не раскрывается — ищем файл через ls
     elf="$(ls build/$p/*_blink.elf 2>/dev/null | head -1 || true)"
     if [[ -n "$elf" ]]; then
         arm-none-eabi-size "$elf" | tail -1 \
           | awk -v p="$p" '{flash=$1+$2; printf "  %-18s text=%-6s data=%-6s bss=%-6s flash=%d б %s\n",
-              p, $1, $2, $3, flash, (flash<5120 ? "OK" : "ПРЕВЫШЕНИЕ")}'
+              p, $1, $2, $3, flash, (flash<8192 ? "OK" : "ПРЕВЫШЕНИЕ")}'
     else
         echo "  $p: ELF не найден"
     fi

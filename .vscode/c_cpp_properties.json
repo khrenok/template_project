@@ -1,0 +1,47 @@
+{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "nrf52840",
+            "compilerPath": "arm-none-eabi-gcc",
+            "intelliSenseMode": "gcc-arm",
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "compileCommands": "${workspaceFolder}/build/nrf52840-debug/compile_commands.json",
+            "defines": ["NRF52840_XXAA", "NRF52840", "DEBUG"],
+            "includePath": [
+                "${workspaceFolder}/hal/include",
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/bsp/nrf52840",
+                "${workspaceFolder}/third_party/segger_rtt",
+                "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx/mdk",
+                "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx/hal",
+                "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx",
+                "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx/soc",
+                "${workspaceFolder}/sdk/nrf5_sdk/integration/nrfx",
+                "${workspaceFolder}/sdk/nrf5_sdk/components/toolchain/cmsis/include",
+                "${workspaceFolder}/sdk/nrf5_sdk/components/libraries/util",
+                "${workspaceFolder}/sdk/nrf5_sdk/components/libraries/log",
+                "${workspaceFolder}/sdk/nrf5_sdk/components/drivers_nrf/nrf_soc_nosd"
+            ]
+        },
+        {
+            "name": "stm32",
+            "compilerPath": "arm-none-eabi-gcc",
+            "intelliSenseMode": "gcc-arm",
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "compileCommands": "${workspaceFolder}/build/stm32-debug/compile_commands.json",
+            "defines": ["STM32F407xx", "USE_HAL_DRIVER", "HSE_VALUE=8000000", "DEBUG"],
+            "includePath": [
+                "${workspaceFolder}/hal/include",
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/bsp/stm32",
+                "${workspaceFolder}/third_party/segger_rtt",
+                "${workspaceFolder}/sdk/stm32_cube_f4/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+                "${workspaceFolder}/sdk/stm32_cube_f4/Drivers/CMSIS/Include",
+                "${workspaceFolder}/sdk/stm32_cube_f4/Drivers/STM32F4xx_HAL_Driver/Inc"
+            ]
+        }
+    ]
+}
