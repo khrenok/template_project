@@ -11,9 +11,9 @@
 # ==============================================================================
 
 [submodule "sdk/nrf5_sdk"]
-	path = sdk/nrf5_sdk
-	url = https://github.com/greenlsi/nrf5-sdk.git
-	branch = main
+        path = sdk/nrf5_sdk
+        url = https://github.com/greenlsi/nrf5-sdk.git
+        branch = main
 
 # ==============================================================================
 # STM32CubeF4: официальный репозиторий ST. Внутри него ДВА вложенных сабмодуля:
@@ -24,15 +24,20 @@
 # ==============================================================================
 
 [submodule "sdk/stm32_cube_f4"]
-	path = sdk/stm32_cube_f4
-	url = https://github.com/STMicroelectronics/STM32CubeF4.git
-	branch = v1.28.0
+        path = sdk/stm32_cube_f4
+        url = https://github.com/STMicroelectronics/STM32CubeF4.git
+        branch = v1.28.0
 
 # ==============================================================================
-# FreeRTOS (появится в Этапе 3):
-#
-# [submodule "sdk/freertos_kernel"]
-#	path = sdk/freertos_kernel
-#	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
-#	branch = V10.5.1
+# FreeRTOS-Kernel: официальный репозиторий Amazon/FreeRTOS.
+# Пин = тег V11.3.3 (последний release на момент Этапа 3, immutable:
+#  https://github.com/FreeRTOS/FreeRTOS-Kernel/releases/tag/V11.3.3).
+# Используется штатный порт portable/GCC/ARM_CM4F (тик на SysTick) + heap_4.
+# Конфигурация — FreeRTOSConfig.h в каждом BSP (bsp/<target>/FreeRTOSConfig.h):
+# тик-разделение, приоритеты NVIC, configASSERT.
 # ==============================================================================
+
+[submodule "sdk/freertos_kernel"]
+        path = sdk/freertos_kernel
+        url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
+        branch = V11.3.3

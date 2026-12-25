@@ -16,36 +16,50 @@
         {
             "name": "nrf52840-debug",
             "inherits": "base",
-            "displayName": "nRF52840 · bare-metal · Debug",
+            "displayName": "nRF52840 · FreeRTOS · Debug",
             "cacheVariables": {
                 "TARGET": "nrf52840",
+                "USE_FREERTOS": "ON",
                 "CMAKE_BUILD_TYPE": "Debug"
             }
         },
         {
             "name": "nrf52840-release",
             "inherits": "base",
-            "displayName": "nRF52840 · bare-metal · Release (-O2)",
+            "displayName": "nRF52840 · FreeRTOS · Release (-O2)",
             "cacheVariables": {
                 "TARGET": "nrf52840",
+                "USE_FREERTOS": "ON",
                 "CMAKE_BUILD_TYPE": "MinSizeRel"
+            }
+        },
+        {
+            "name": "nrf52840-s140",
+            "inherits": "nrf52840-debug",
+            "displayName": "nRF52840 · FreeRTOS · S140-слот (линк @0x27000) · Debug",
+            "cacheVariables": {
+                "TARGET": "nrf52840",
+                "USE_FREERTOS": "ON",
+                "TEMPLATE_S140": "ON"
             }
         },
         {
             "name": "stm32-debug",
             "inherits": "base",
-            "displayName": "STM32F407 · bare-metal · Debug",
+            "displayName": "STM32F407 · FreeRTOS · Debug",
             "cacheVariables": {
                 "TARGET": "stm32",
+                "USE_FREERTOS": "ON",
                 "CMAKE_BUILD_TYPE": "Debug"
             }
         },
         {
             "name": "stm32-release",
             "inherits": "base",
-            "displayName": "STM32F407 · bare-metal · Release (-Os)",
+            "displayName": "STM32F407 · FreeRTOS · Release (-Os)",
             "cacheVariables": {
                 "TARGET": "stm32",
+                "USE_FREERTOS": "ON",
                 "CMAKE_BUILD_TYPE": "MinSizeRel"
             }
         }
@@ -53,6 +67,7 @@
     "buildPresets": [
         { "name": "nrf52840-debug", "configurePreset": "nrf52840-debug" },
         { "name": "nrf52840-release", "configurePreset": "nrf52840-release" },
+        { "name": "nrf52840-s140", "configurePreset": "nrf52840-s140" },
         { "name": "stm32-debug", "configurePreset": "stm32-debug" },
         { "name": "stm32-release", "configurePreset": "stm32-release" }
     ],
@@ -71,6 +86,14 @@
             "steps": [
                 { "type": "configure", "name": "nrf52840-release" },
                 { "type": "build", "name": "nrf52840-release" }
+            ]
+        },
+        {
+            "name": "nrf52840-s140",
+            "displayName": "nRF52840 · configure + build (S140-слот @0x27000)",
+            "steps": [
+                { "type": "configure", "name": "nrf52840-s140" },
+                { "type": "build", "name": "nrf52840-s140" }
             ]
         },
         {

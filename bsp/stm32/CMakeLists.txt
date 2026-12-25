@@ -65,6 +65,35 @@ add_library(bsp_stm32_sdk_extra STATIC
     ${STM32_HAL_SOURCES}
 )
 
+# --- Этап 3: HAL-тик на TIM6 (тик-разделение с FreeRTOS) -------------------------
+# FreeRTOS (порт ARM_CM4F) забирает SysTick => HAL-тик уезжает на TIM6.
+#   stm32f4xx_hal_tim.c — драйвер TIM: кладём в bsp_stm32_sdk_extra (архив);
+#   stm32f4xx_hal_timebase_tim.c — переопределяет СЛАБЫЙ HAL_InitTick() из
+#     stm32f4xx_hal.c. ГРАБЛЯ: слабое определение живёт в том же объектнике,
+#     что и вызов (hal.c.obj), поэтому ссылка «закрыта» ещё до поиска по
+#     архивам — член архива с сильным символом линкер НЕ подтянет, и
+#     переопределение молча не сработает. Лечение (как у CubeMX: файл уровня
+#     Core/Src): timebase компилируется ПРЯМЫМ объектом в executable —
+#     сильный символ всегда участвует в разрешении и побеждает слабый.
+# USE_FREERTOS=OFF: ничего из этого не собирается, HAL-тик остаётся на SysTick.
+if(USE_FREERTOS)
+    set(STM32_TIM_TIMEBASE
+        ${STM32CUBE_DIR}/Projects/STM32F4-Discovery/Examples/HAL/HAL_TimeBase_TIM/Src/stm32f4xx_hal_timebase_tim.c)
+    if(NOT EXISTS ${STM32_TIM_TIMEBASE})
+        message(FATAL_ERROR "Не найден ${STM32_TIM_TIMEBASE} — сабмодуль CubeF4 неполный?")
+    endif()
+    # hal_tim.c + hal_tim_ex.c: HAL_TIM_IRQHandler (его зовёт TIM6_DAC_IRQHandler
+    # из timebase) ссылается на слабые HAL_TIMEx_*-колбэки из hal_tim_ex.c —
+    # без него undefined reference при линковке образа.
+    target_sources(bsp_stm32_sdk_extra PRIVATE
+        ${HAL_DRIVER_DIR}/Src/stm32f4xx_hal_tim.c
+        ${HAL_DRIVER_DIR}/Src/stm32f4xx_hal_tim_ex.c
+    )
+    # Прямой объект в образ: см. комментарий выше и add_executable в корне.
+    set(BSP_EXE_SOURCES ${STM32_TIM_TIMEBASE} PARENT_SCOPE)
+    message(STATUS "STM32: HAL-тик на TIM6 (SysTick -> FreeRTOS, USE_FREERTOS=ON)")
+endif()
+
 target_include_directories(bsp_stm32_sdk_extra SYSTEM PUBLIC
     ${CMSIS_DEVICE_DIR}/Include                       # stm32f407xx.h
     ${CMSIS_DIR}/Include                              # core_cm4.h

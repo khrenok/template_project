@@ -1,10 +1,12 @@
 /**
  * @file bsp_stm32.c
  * @brief Инициализация STM32F407VGT6 (стенд STM32F4-Discovery):
- *        тактирование 168 МГц (HSE 8 МГц, PLL M=8 N=336 P=2), SysTick для HAL.
+ *        тактирование 168 МГц (HSE 8 МГц, PLL M=8 N=336 P=2).
  *
- * В Этапе 3 tick переедет на TIM6 (HAL_SetTickSource), SysTick останется
- * под FreeRTOS — но это отдельная история (см. freertos_config/).
+ * Этап 3 (USE_FREERTOS=ON): HAL_Init() вызывает наш сильный HAL_InitTick() из
+ * stm32f4xx_hal_timebase_tim.c (сабмодуль CubeF4) — HAL-тик живёт на TIM6,
+ * а SysTick со старта планировщика принадлежит FreeRTOS.
+ * USE_FREERTOS=OFF: HAL-тик остаётся на SysTick (эталон Этапа 2).
  */
 #include "stm32f4xx_hal.h"
 #include "bsp_config.h"

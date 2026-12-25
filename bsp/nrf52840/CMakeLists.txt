@@ -90,9 +90,21 @@ target_compile_options(bsp_nrf52840 PRIVATE
 
 # Линкер-скрипт и map-файл — INTERFACE, потому что линкует executable-таргет.
 # nrf52840_xxaa.ld содержит INCLUDE "nrf_common.ld", поэтому добавляем -L на MDK-директорию.
+#
+# TEMPLATE_S140=ON (пресет nrf52840-s140): приложение линкуется в слот поверх
+# будущего SoftDevice S140 — FLASH ORIGIN = 0x27000 (MBR 0x0 + S140 до 0x27000).
+# Скрипт nrf52840_xxaa_s140.ld — наш (рядом в bsp/), структура идентична SDK'шному
+# (см. комментарий внутри про RAM-base при реальной интеграции S140).
+set(TEMPLATE_S140 "OFF" CACHE BOOL "nRF52840: линк в слот поверх S140 (FLASH ORIGIN 0x27000)")
+if(TEMPLATE_S140)
+    set(NRF_LINKER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/nrf52840_xxaa_s140.ld)
+    message(STATUS "nRF52840: S140-слот, FLASH ORIGIN = 0x27000 (сначала прошить S140!)")
+else()
+    set(NRF_LINKER_SCRIPT ${NRF_MDK_DIR}/nrf52840_xxaa.ld)
+endif()
 target_link_options(bsp_nrf52840 INTERFACE
     ${NRF52840_XXAA_FLAGS}
-    -T${NRF_MDK_DIR}/nrf52840_xxaa.ld
+    -T${NRF_LINKER_SCRIPT}
     -L${NRF_MDK_DIR}
     -Wl,--gc-sections
     -Wl,-Map=${CMAKE_BINARY_DIR}/${TARGET}_blink.map

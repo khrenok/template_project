@@ -21,9 +21,10 @@
 #define HAL_CORTEX_MODULE_ENABLED
 #define HAL_FLASH_MODULE_ENABLED    /* FLASH_LATENCY_x нужны для HAL_RCC_ClockConfig() */
 #define HAL_PWR_MODULE_ENABLED     /* __HAL_RCC_PWR_CLK_ENABLE нужен при PLL на 168 МГц */
+#define HAL_TIM_MODULE_ENABLED    /* Этап 3: HAL-тик на TIM6 (stm32f4xx_hal_timebase_tim.c из SDK) */
+#define HAL_DMA_MODULE_ENABLED   /* Этап 3: ТИПЫ DMA нужны stm32f4xx_hal_tim.h (сам hal_dma.c НЕ линкуется) */
 /* Включайте по мере роста проекта, например:
  * #define HAL_UART_MODULE_ENABLED
- * #define HAL_TIM_MODULE_ENABLED   (нужен в Этапе 3 для tick на TIM6)
  */
 
 /* ######################## HSE/HSI Values adaptation ######################## */
@@ -88,6 +89,14 @@
 #ifdef HAL_PWR_MODULE_ENABLED
  #include "stm32f4xx_hal_pwr.h"
 #endif /* HAL_PWR_MODULE_ENABLED */
+
+#ifdef HAL_DMA_MODULE_ENABLED
+ #include "stm32f4xx_hal_dma.h"
+#endif /* HAL_DMA_MODULE_ENABLED */
+
+#ifdef HAL_TIM_MODULE_ENABLED
+ #include "stm32f4xx_hal_tim.h"
+#endif /* HAL_TIM_MODULE_ENABLED */
 
 /* Exported macro ------------------------------------------------------------*/
 #ifdef  USE_FULL_ASSERT
