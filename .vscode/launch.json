@@ -1,56 +1,61 @@
 {
     "version": "0.2.0",
+    "inputs": [
+        {
+            "id": "bmp_gdb_port",
+            "type": "promptString",
+            "description": "GDB-порт Black Magic Probe (Linux: /dev/ttyACM0 или /dev/ttyBmpGdb; Windows: COM3; macOS: /dev/cu.usbmodem*)",
+            "default": "/dev/ttyACM0"
+        }
+    ],
     "configurations": [
         {
-            "name": "nRF52840 · J-Link + RTT",
+            "name": "nRF52840 · BMP (прошивка + отладка)",
             "type": "cortex-debug",
             "request": "launch",
             "cwd": "${workspaceFolder}",
             "executable": "${workspaceFolder}/build/nrf52840-debug/nrf52840_blink.elf",
             "preLaunchTask": "build nrf52840-debug",
-            "servertype": "jlink",
-            "device": "nRF52840_xxAA",
+            "servertype": "bmp",
+            "BMPGDBSerialPort": "${input:bmp_gdb_port}",
             "interface": "swd",
             "runToEntryPoint": "main",
-            "svdFile": "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx/mdk/nrf52840.svd",
-            "rtt": {
-                "enabled": true,
-                "address": "auto",
-                "decoders": [
-                    { "port": 0, "type": "console", "label": "RTT ch0", "timestamp": true }
-                ]
-            }
+            "svdFile": "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx/mdk/nrf52840.svd"
         },
         {
-            "name": "STM32F407 · ST-Link (OpenOCD) + RTT",
+            "name": "nRF52840 · BMP (attach, без прошивки)",
+            "type": "cortex-debug",
+            "request": "attach",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/nrf52840-debug/nrf52840_blink.elf",
+            "servertype": "bmp",
+            "BMPGDBSerialPort": "${input:bmp_gdb_port}",
+            "interface": "swd",
+            "svdFile": "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx/mdk/nrf52840.svd"
+        },
+        {
+            "name": "STM32F407 · BMP (прошивка + отладка)",
             "type": "cortex-debug",
             "request": "launch",
             "cwd": "${workspaceFolder}",
             "executable": "${workspaceFolder}/build/stm32-debug/stm32_blink.elf",
             "preLaunchTask": "build stm32-debug",
-            "servertype": "openocd",
-            "configFiles": ["board/stm32f4discovery.cfg"],
+            "servertype": "bmp",
+            "BMPGDBSerialPort": "${input:bmp_gdb_port}",
+            "interface": "swd",
             "runToEntryPoint": "main",
-            "svdFile": "${workspaceFolder}/.vscode/svd/STM32F407.svd",
-            "rtt": {
-                "enabled": true,
-                "address": "auto",
-                "decoders": [
-                    { "port": 0, "type": "console", "label": "RTT ch0", "timestamp": true }
-                ]
-            }
+            "svdFile": "${workspaceFolder}/.vscode/svd/STM32F407.svd"
         },
         {
-            "name": "STM32F407 · J-Link (альтернатива)",
+            "name": "STM32F407 · BMP (attach, без прошивки)",
             "type": "cortex-debug",
-            "request": "launch",
+            "request": "attach",
             "cwd": "${workspaceFolder}",
             "executable": "${workspaceFolder}/build/stm32-debug/stm32_blink.elf",
-            "preLaunchTask": "build stm32-debug",
-            "servertype": "jlink",
-            "device": "STM32F407VG",
+            "servertype": "bmp",
+            "BMPGDBSerialPort": "${input:bmp_gdb_port}",
             "interface": "swd",
-            "runToEntryPoint": "main"
+            "svdFile": "${workspaceFolder}/.vscode/svd/STM32F407.svd"
         }
     ]
 }

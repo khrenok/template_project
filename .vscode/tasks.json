@@ -1,5 +1,13 @@
 {
     "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "bmp_port_tasks",
+            "type": "promptString",
+            "description": "GDB-порт BMP для прошивки (/dev/ttyACM0 | /dev/ttyBmpGdb | COM3)",
+            "default": "/dev/ttyACM0"
+        }
+    ],
     "tasks": [
         {
             "label": "build nrf52840-debug",
@@ -14,6 +22,14 @@
             "type": "shell",
             "command": "cmake",
             "args": ["--workflow", "--preset", "nrf52840-release"],
+            "group": "build",
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "build nrf52840-s140",
+            "type": "shell",
+            "command": "cmake",
+            "args": ["--workflow", "--preset", "nrf52840-s140"],
             "group": "build",
             "problemMatcher": ["$gcc"]
         },
@@ -34,12 +50,34 @@
             "problemMatcher": ["$gcc"]
         },
         {
-            "label": "build all (4 presets)",
+            "label": "flash nrf52840-debug (BMP)",
+            "type": "shell",
+            "command": "bash",
+            "args": ["scripts/flash_bmp.sh", "build/nrf52840-debug/nrf52840_blink.elf", "${input:bmp_port_tasks}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "flash stm32-debug (BMP)",
+            "type": "shell",
+            "command": "bash",
+            "args": ["scripts/flash_bmp.sh", "build/stm32-debug/stm32_blink.elf", "${input:bmp_port_tasks}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "cubemx: regenerate (bsp/stm32)",
+            "type": "shell",
+            "command": "bash",
+            "args": ["scripts/run_cubemx.sh"],
+            "problemMatcher": []
+        },
+        {
+            "label": "build all (5 presets)",
             "dependsOn": [
                 "build nrf52840-debug",
                 "build nrf52840-release",
                 "build stm32-debug",
-                "build stm32-release"
+                "build stm32-release",
+                "build nrf52840-s140"
             ],
             "dependsOrder": "sequence",
             "problemMatcher": [],

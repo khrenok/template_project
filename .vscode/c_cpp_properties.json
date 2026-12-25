@@ -14,6 +14,8 @@
                 "${workspaceFolder}/src",
                 "${workspaceFolder}/bsp/nrf52840",
                 "${workspaceFolder}/third_party/segger_rtt",
+                "${workspaceFolder}/sdk/freertos_kernel/include",
+                "${workspaceFolder}/sdk/freertos_kernel/portable/GCC/ARM_CM4F",
                 "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx/mdk",
                 "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx/hal",
                 "${workspaceFolder}/sdk/nrf5_sdk/modules/nrfx",
@@ -38,6 +40,8 @@
                 "${workspaceFolder}/src",
                 "${workspaceFolder}/bsp/stm32",
                 "${workspaceFolder}/third_party/segger_rtt",
+                "${workspaceFolder}/sdk/freertos_kernel/include",
+                "${workspaceFolder}/sdk/freertos_kernel/portable/GCC/ARM_CM4F",
                 "${workspaceFolder}/sdk/stm32_cube_f4/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
                 "${workspaceFolder}/sdk/stm32_cube_f4/Drivers/CMSIS/Include",
                 "${workspaceFolder}/sdk/stm32_cube_f4/Drivers/STM32F4xx_HAL_Driver/Inc"

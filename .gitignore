@@ -8,6 +8,9 @@ cmake-build-*/
 # локально скачанные SVD (кладёт scripts/download_svd.sh)
 .vscode/svd/
 
+# CubeMX: сгенерированный проект (регенерируется scripts/run_cubemx.sh из .ioc)
+bsp/stm32/cubemx/generated/
+
 # Артефакты
 *.o
 *.a

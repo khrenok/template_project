@@ -7,7 +7,11 @@
     "files.associations": {
         "sdk_config.h": "c",
         "SEGGER_RTT.h": "c",
-        "bsp_config.h": "c"
+        "bsp_config.h": "c",
+        "FreeRTOS.h": "c",
+        "FreeRTOSConfig.h": "c",
+        "task.h": "c",
+        "queue.h": "c"
     },
     "cortex-debug.gdbPath.linux": "arm-none-eabi-gdb",
     "cortex-debug.gdbPath.osx": "arm-none-eabi-gdb",
