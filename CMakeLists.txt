@@ -1,5 +1,5 @@
 # ==============================================================================
-#  Универсальный embedded-шаблон: nRF52840 + STM32F407
+#  Универсальный embedded-шаблон: nRF52840 (nRF5 SDK) + STM32 (CubeF4)
 #  Этап 1: bare-metal blink + Этап 2: C++17 (hal::Gpio), SEGGER RTT, VSCode-отладка.
 #  Быстрая сборка: cmake --workflow --preset <nrf52840-debug|stm32-debug> (cmake>=3.25)
 #  Сборка:

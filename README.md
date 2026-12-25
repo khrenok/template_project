@@ -1,56 +1,60 @@
 # Универсальный embedded-шаблон: nRF52840 + STM32F407
 
 Бизнес-логика в `src/` не знает, на каком MCU она запущена. Смена целевого
-контроллера — переключение пресета CMake в VSCode. SDK подключены как
-git-submodule, startup/линкеры используются напрямую из SDK без копирования.
+контроллера — переключение пресета CMake. SDK подключены как git-submodule,
+startup/линкеры используются напрямую из SDK без копирования. Логи — только
+SEGGER RTT (никаких UART-логов и semihosting'а).
 
-## Конфигурация Этапа 1
+## Конфигурация стенда
 
 | Параметр | Значение |
 |---|---|
 | nRF52840 | плата ProMicro-формата (Nice Nano: LED P0.15), без SoftDevice, GPIO через nrfx HAL |
 | STM32 | STM32F407VGT6, стенд STM32F4-Discovery (зелёный LED PD12), HAL из CubeF4 |
-| Режим | bare-metal, язык C (C++17 появятся в Этапе 2) |
+| Режим | bare-metal, C++17 (`-fno-exceptions -fno-rtti -fno-threadsafe-statics`) |
+| Логи | только SEGGER RTT, up-буфер 0 (`hal::rtt_printf`) |
 
 ## Структура
 
 ```
 template_project/
-├── CMakeLists.txt               # корень: TARGET -> выбор BSP, пост-билд
-├── CMakePresets.json            # 4 пресета: {nrf52840, stm32} x {debug, release}
+├── CMakeLists.txt               # корень: TARGET -> выбор BSP, RTT, пост-билд
+├── CMakePresets.json            # 4 пресета + 4 workflow (configure+build)
 ├── cmake/
-│   └── arm-none-eabi-gcc.cmake  # тулчейн
+│   └── arm-none-eabi-gcc.cmake  # тулчейн (gcc+g++ ищутся в PATH)
+├── .vscode/                     # Этап 2: отладка, IntelliSense, задачи сборки
+│   ├── launch.json              #   nRF·J-Link+RTT | STM32·ST-Link(OpenOCD)+RTT | STM32·J-Link
+│   ├── tasks.json               #   build <preset> x4 + build all (cmake --workflow)
+│   ├── c_cpp_properties.json    #   2 IntelliSense-конфигурации: nrf52840 / stm32
+│   ├── settings.json            #   gdb-пути, IntelliSense-дефолты
+│   └── extensions.json          #   рекомендуемые расширения
 ├── hal/include/                 # ПЛАТФОРМОНЕЗАВИСИМЫЕ интерфейсы
-│   ├── hal_gpio.h               #   GPIO API (port, pin, dir, pull, level)
+│   ├── hal_gpio.h               #   GPIO C-API (port, pin, dir, pull, level)
+│   ├── hal_gpio.hpp             #   C++17: класс hal::Gpio (тонкая обёртка C-API)
+│   ├── hal_rtt.hpp              #   C++17: hal::rtt_printf() + extern "C"-обёртка RTT
 │   ├── bsp.h                    #   bsp_init()
-│   └── bsp_led.h                 #   BSP_LED1_PORT/PIN, BSP_CPU_HZ из bsp_config.h
+│   └── bsp_led.h                #   BSP_LED1_PORT/PIN, BSP_CPU_HZ (из bsp_config.h)
 ├── bsp/
-│   ├── nrf52840/                # реализация для nRF52840
-│   │   ├── CMakeLists.txt       #   подключает SDK-файлы напрямую (пути ниже)
-│   │   ├── bsp_config.h          #   LED-пин платы, CPU_HZ
-│   │   ├── sdk_config.h          #   минимальный конфиг nrfx
-│   │   ├── hal_gpio.c            #   через modules/nrfx/hal/nrf_gpio.h
-│   │   └── bsp_nrf52840.c        #   bsp_init()
-│   └── stm32/                   # реализация для STM32F407
-│       ├── CMakeLists.txt       #   HAL/CMSIS из submodule, линкер из CubeF4 Projects
-│       ├── bsp_config.h          #   LED-пин PD12, HSE 8МГц, 168 МГц
-│       ├── stm32f4xx_hal_conf.h #   минимальный конфиг HAL (rcc/gpio/cortex/flash/pwr)
-│       ├── hal_gpio.c            #   через HAL (HAL_GPIO_*)
-│       └── bsp_stm32.c           #   тактирование 168 МГц (HSE→PLL M8 N336 P2)
+│   ├── nrf52840/                # реализация для nRF52840 (nrfx HAL, старт из SDK)
+│   └── stm32/                   # реализация для STM32F407 (Cube HAL, линкер из Projects)
 ├── src/
-│   └── main.c                   # blink — одинаковый для обоих MCU
+│   └── main.cpp                 # blink + RTT-лог — одинаковый для обоих MCU
+├── third_party/
+│   └── segger_rtt/
+│       └── SEGGER_RTT_Conf.h    # наш конфиг RTT (код RTT — из сабмодуля SDK, см. ниже)
 ├── sdk/                         # git submodules (см. .gitmodules)
-│   ├── nrf5_sdk/                #   nRF5 SDK v17.1.0 (зеркало greenlsi)
+│   ├── nrf5_sdk/                #   nRF5 SDK v17.1.0 (зеркало greenlsi) + SEGGER RTT 6.18a
 │   └── stm32_cube_f4/           #   STM32CubeF4 v1.28.0 (+2 вложенных сабмодуля)
 └── scripts/
-    └── build_all.sh             # проверочная сборка всех пресетов
+    ├── build_all.sh             # проверочная сборка всех 4 пресетов
+    └── download_svd.sh          # разовая загрузка STM32F407.svd для Cortex-Debug
 ```
 
 ## Быстрый старт
 
 ```bash
 # 1) Клонировать с сабмодулями (5–10 минут, ~1.7 ГБ)
-git clone --recursive <url> template_project
+git clone --recursive https://github.com/khrenok/template_project.git template_project
 cd template_project
 
 # Если клонировали без --recursive:
@@ -59,12 +63,17 @@ git submodule update --init --recursive
 # ВАЖНО: у CubeF4 есть вложенные сабмодули (HAL, cmsis_device_f4) —
 # --recursive обязателен, иначе не будет startup_stm32f407xx.s и HAL.
 
-# 2) Сборка (нужны: cmake>=3.20, ninja, arm-none-eabi-gcc)
-cmake --preset nrf52840-debug && cmake --build build/nrf52840-debug
-cmake --preset stm32-debug    && cmake --build build/stm32-debug
+# 2) Тулчейн: GNU Arm Embedded (arm-none-eabi-gcc + g++). Удобнее всего
+#    xPack GNU Arm Embedded — в одном архиве gcc/g++/arm-none-eabi-gdb/newlib
+#    (gdb нужен Cortex-Debug). Плюс cmake>=3.25 и ninja.
 
-# 3) Результат в build/<preset>/
-#    nrf52840_blink.elf/.bin/.hex/.map/.lst
+# 3) Сборка — workflow-пресет (configure+build одной командой):
+cmake --workflow --preset nrf52840-debug
+cmake --workflow --preset stm32-debug
+#    или все пресеты разом с проверкой размеров:
+./scripts/build_all.sh
+
+# 4) Результат в build/<preset>/: <target>_blink.elf/.bin/.hex/.map/.lst
 ```
 
 ## Точные пути к файлам в SDK (проверены в этой сборке)
@@ -82,7 +91,8 @@ cmake --preset stm32-debug    && cmake --build build/stm32-debug
 | nrfx config | `integration/nrfx/` (nrfx_config.h → включает ваш sdk_config.h; nrfx_glue.h) |
 | nrf_assert.h | `components/libraries/util/` (тянется из nrfx_glue.h) |
 | nrf_error.h (без SoftDevice) | `components/drivers_nrf/nrf_soc_nosd/` |
-| SVD для отладки | `modules/nrfx/mdk/nrf52840.svd` (Этап 2) |
+| SEGGER RTT 6.18a | `external/segger_rtt/` (компилируется для ОБЕИХ таргетов, см. «RTT») |
+| SVD для отладки | `modules/nrfx/mdk/nrf52840.svd` (подключён в .vscode/launch.json) |
 
 **Почему не `components/toolchain/gcc/gcc_nrf52.ld`** — он для nRF52-общий,
 для 52840 нужен именно `nrf52840_xxaa.ld` из MDK (учитывает 256КБ RAM / 1МБ Flash).
@@ -108,36 +118,105 @@ cmake --preset stm32-debug    && cmake --build build/stm32-debug
 `Drivers/CMSIS/Device/ST/STM32F4xx` — сами сабмодули CubeF4. Без
 `--recursive` клон будет «пустым» и сборка упадёт на первом #include.
 
-## Сборка (проверено в песочнице)
+## Сборка (проверено; тулчейн: xPack GNU Arm Embedded GCC 13.2.1)
 
 ```
-nrf52840-debug   : text=3724  data=12  bss=32    → flash 3736 б
-nrf52840-release : text=1680  data=12  bss=32    → flash 1692 б
-stm32-debug      : text=4700  data=20  bss=1572  → flash 4720 б
-stm32-release    : text=4088  data=20  bss=1572  → flash 4108 б
+nrf52840-debug   : text=6976  data=16   bss=1340  → flash 6992 б
+nrf52840-release : text=3576  data=16   bss=1340  → flash 3592 б
+stm32-debug      : text=7500  data=20   bss=2732  → flash 7520 б
+stm32-release    : text=5524  data=20   bss=2732  → flash 5544 б
 ```
 
-BSS у STM32 = стек+куча из линкер-скрипта (`_Min_Heap_Size=0x200 + _Min_Stack_Size=0x400`
-— выделены в `_user_heap_stack`), у nRF линкер задаёт стек отдельно.
+BSS вырос на ~1.3 КБ относительно Этапа 1 — это RTT up-буфер (1024 Б) и
+дескрипторы. Предупреждений в коде проекта нет. Линкер печатает две
+стандартные заметки (не ошибки и не про ваш код):
+
+- `_read/_write/_lseek/_close is not implemented` — заглушки newlib из
+  `-specs=nosys.specs`: в bare-metal их никто не реализует, это норма;
+- `LOAD segment with RWX permissions` (только stm32) — binutils ≥2.39
+  делает замечание CubeIDE-линкер-скрипту; для МК безвредно.
+
+BSS у STM32 = стек+куча из линкер-скрипта (`_Min_Heap_Size=0x200 +
+_Min_Stack_Size=0x400` в `_user_heap_stack`) + RTT-буферы; у nRF стек
+задаёт линкер отдельно.
+
+## Этап 2: C++17 + RTT + отладка в VSCode
+
+### Правила C++ (приняты, чтобы образ не разбух)
+
+- Вся бизнес-логика (`src/`) — C++17; BSP и SDK-код — остаются чистым C.
+  SDK-заголовки включаются ТОЛЬКО из `.c`-файлов BSP — `src/` их не видит.
+- `-fno-exceptions -fno-rtti -fno-threadsafe-statics` — только для CXX,
+  через генераторное выражение `$<COMPILE_LANGUAGE:CXX>` (без него gcc
+  предупреждает о C++-флагах на каждом C-файле).
+- Глобальных объектов с конструкторами/деструкторами нет: `__libc_init_array`
+  остаётся пустым, `.init_array`/`.fini_array` не тратят ни байта.
+- C-код вызывается из C++ через `extern "C" { #include ... }`-обёртки:
+  `hal_rtt.hpp` (+ вручную добавленный прототип `SEGGER_RTT_vprintf`,
+  которого в SEGGER_RTT.h нет). C-API `hal_gpio.h` живёт отдельно — BSP
+  на C им и пользуется.
+
+### API
+
+```cpp
+#include "hal_gpio.hpp"
+#include "hal_rtt.hpp"
+
+hal::Gpio led(BSP_LED1_PORT, BSP_LED1_PIN);       // те же целые port/pin
+led.init(HAL_GPIO_DIR_OUTPUT, HAL_GPIO_PULL_NONE, HAL_GPIO_LEVEL_LOW);
+led.toggle();
+hal::rtt_printf("[%s] toggle #%u\n", TEMPLATE_TARGET_NAME, n);  // RTT ch0
+```
+
+### RTT: откуда берётся код (и почему конфиг — наш)
+
+RTT-код (6.18a) НЕ копируется в репозиторий — он уже в сабмодуле nRF5 SDK
+(`sdk/nrf5_sdk/external/segger_rtt`) и кроссплатформенен: чистый Cortex-M,
+без nRF-специфики, собирается для обоих таргетов. Оригинальный
+`SEGGER_RTT_Conf.h` в SDK nordic-зависимый (`nordic_common.h`,
+`app_util_platform.h`, `sdk_config.h`) — на STM32 это фатально. Наш конфиг
+в `third_party/segger_rtt/` подставляется форс-инклюдом (`-include` в
+CMakeLists): guard `SEGGER_RTT_CONF_H` срабатывает раньше, nordic-версия
+пропускается по `#ifndef`. Критические секции — сохранение/запрет/
+восстановление PRIMASK (inline-asm, без CMSIS-зависимостей).
+
+### VSCode
+
+Откройте корень проекта; VSCode предложит рекомендуемые расширения
+(`extensions.json`): **Cortex-Debug**, **C/C++ (cpptools)**, **CMake Tools**.
+
+| Что | Как |
+|---|---|
+| Сборка | Ctrl+Shift+B → `build all (4 presets)`, или отдельные задачи `build nrf52840-debug`/`-release`, `build stm32-debug`/`-release` (это `cmake --workflow --preset ...`, нужен cmake>=3.25) |
+| IntelliSense | конфигурации `nrf52840` / `stm32` в `c_cpp_properties.json`, переключение — статус-бар C/C++; после первой сборки подтягиваются точные флаги из `build/<preset>/compile_commands.json` |
+| Отладка nRF | `nRF52840 · J-Link + RTT`: нужен J-Link и ПО SEGGER; прошивает, останов на `main`, периферия из `nrf52840.svd` (сабмодуль), RTT-терминал Cortex-Debug открывается сам |
+| Отладка STM32 | `STM32F407 · ST-Link (OpenOCD) + RTT`: onboard ST-Link Discovery, нужен OpenOCD (board/stm32f4discovery.cfg); SVD — один раз `bash scripts/download_svd.sh` (файл кладётся в `.vscode/svd/`, он в .gitignore) |
+| Альтернатива | `STM32F407 · J-Link` — если под рукой только J-Link |
+
+Перед каждым запуском отладки пресет автоматически пересобирается
+(`preLaunchTask`). gdb: `arm-none-eabi-gdb` в PATH (в xPack он есть);
+если нет — пропишите полный путь в `cortex-debug.gdbPath.*`.
+
+RTT без отладчика — JLinkRTTViewer (устройство `nRF52840_xxAA` /
+`STM32F407VG`, control block — Auto Detection, up-буфер 0).
 
 ## Прошивка
 
 ```bash
-# nRF52840 (J-Link, ProMicro-плата имеет onboard J-Link? — обычно нет,
-# нужен внешний J-Link/BMP; bootloader-вариант: double-tap reset → UF2)
-# J-Link:
+# nRF52840 (J-Link; на ProMicro-платах отладчика нет — внешний J-Link/BMP,
+# либо bootloader: double-tap reset -> UF2)
 JLinkExe -device nRF52840_xxAA -if SWD -speed 4000 -autoconnect 1
 JLink> loadfile build/nrf52840-debug/nrf52840_blink.hex
 JLink> r
 JLink> g
 
 # STM32F4-Discovery (ST-Link V2, onboard):
-openocd -f board/st_nucleo_f4.cfg 2>/dev/null || \
+openocd -f board/stm32f4discovery.cfg 2>/dev/null || \
 st-flash write build/stm32-debug/stm32_blink.bin 0x08000000
 # или через J-Link так же, как nRF (device STM32F407VG)
 ```
 
-## Архитектурные решения Этапа 1
+## Архитектурные решения
 
 1. **Целочисленный `port/pin` вместо указателей** — hal_gpio.h не тащит
    типы SDK, реализация маппит их в свои таблицы (NRF_GPIO_PIN_MAP / GPIOA..I).
@@ -158,14 +237,28 @@ st-flash write build/stm32-debug/stm32_blink.bin 0x08000000
    в пределах серии меняется только `STM32_MODEL` + путь линкера в
    `bsp/stm32/CMakeLists.txt` (блок MODEL CONFIG).
 
-## Что дальше (Этап 2)
+6. **RTT: код из сабмодуля, конфиг — свой** — в репозитории только 3-КБ
+   `SEGGER_RTT_Conf.h`; ~85 КБ SEGGER-кода не тиражируются (и лицензионно
+   чище). Для STM32 RTT собирается из тех же файлов сабмодуля nrf5_sdk —
+   форс-инклюд конфига обходят nordic-зависимости.
 
-- Перевод на C++17: hal::Gpio класс, -fno-exceptions -fno-rtti -fno-threadsafe-statics
-- CMakePresets уже готовы; добавятся .vscode/{settings,launch}.json
-- Cortex-Debug + SVD (`nrf52840.svd` уже в SDK; STM32F4 SVD — из ST или Keil pack)
-- Segger RTT вместо программной задержки в delay_ms
+7. **extern "C" — на границе слоёв** — src (C++) → hal (C++-обёртки с
+   extern "C" на C-заголовках) → BSP (чистый C, SDK-заголовки изолированы
+   в .c). Один ABI на весь образ, ноль mangling-сюрпризов при линковке.
 
-## Частые грабли этого этапа (все пойманы при реальной сборке)
+## Что дальше (Этап 3)
+
+- FreeRTOS-Kernel как сабмодуль (`sdk/freertos_kernel`, V10.5.1 — блок уже
+  прописан в .gitmodules закомментированным)
+- `FreeRTOSConfig.h` в каждом BSP; tick-разделение: FreeRTOS-порт забирает
+  SysTick, HAL-tick STM32 уходит на TIM6 (HAL_SetTickSource), у nRF
+  SysTick отдаётся RTOS целиком
+- Переадресация IRQ-handler'ов (GPIOTE/EXTI) и startup-таблиц
+- CubeMX: `.ioc` в `bsp/stm32/ioc/`, генерация в `generated/`, пользовательский
+  код в `user/` — разделение, чтобы не править generated руками
+- Пресет под SoftDevice S140 (линк с offset 0x27000, MBR)
+
+## Частые грабли (все пойманы реальной сборкой)
 
 1. `cannot open linker script nrf_common.ld` — у nRF52840_xxaa.ld есть
    `INCLUDE "nrf_common.ld"`; лечится `-L modules/nrfx/mdk` (добавлено).
@@ -189,3 +282,17 @@ st-flash write build/stm32-debug/stm32_blink.bin 0x08000000
 10. `objdump -S > file.lst` в add_custom_command не работает под Ninja
     (редирект не поддерживается VERBATIM-командами) — используем
     `bash -c "... > file"` (реализовано в корневом CMakeLists).
+11. `SEGGER_RTT_Conf.h` из nRF5 SDK тянет `nordic_common.h`/
+    `app_util_platform.h` — на STM32 это фатально. Лечится своим конфигом
+    через `-include` (guard SEGGER_RTT_CONF_H отключает nordic-версию).
+    Реализовано в корневом CMakeLists, блок «SEGGER RTT».
+12. `SEGGER_RTT_vprintf` не объявлен в SEGGER_RTT.h (прототип живёт в .c) —
+    из C++ без ручного прототипа внутри extern "C" получите mangling-ошибку
+    линковки. Прототип добавлен в hal_rtt.hpp.
+13. `-fno-exceptions` в add_compile_options «как есть» даёт на каждый C-файл
+    предупреждение «valid for C++/ObjC++ but not for C» — только через
+    `$<$<COMPILE_LANGUAGE:CXX>:...>`.
+14. Предупреждения линкера `_read/_write/_lseek/_close not implemented` —
+    это nosys-заглушки newlib, не код проекта (см. раздел «Сборка»).
+15. `LOAD segment with RWX permissions` (stm32) — замечание binutils ≥2.39
+    к CubeIDE-линкер-скрипту; безвредно, оставлено как есть.
