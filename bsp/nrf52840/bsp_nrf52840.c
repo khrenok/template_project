@@ -15,5 +15,5 @@ void bsp_init(void)
 {
     /* Bare-metal blink: SystemInit (из SDK, modules/nrfx/mdk/system_nrf52840.c)
      * уже настроил HFCLK = 64 МГц (внутренний RC-осциллятор не используется,
-     * CHIP отброшен — nRF52840 стартует на 64 МГц без внешных кварцев). */
+     * CHIP отброшен — nRF52840 стартует на 64 МГц без внешних кварцев). */
 }

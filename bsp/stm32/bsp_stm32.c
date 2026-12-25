@@ -21,7 +21,7 @@ void bsp_init(void)
     osc.OscillatorType = RCC_OSCILLATORTYPE_HSE;
     osc.HSEState       = RCC_HSE_ON;
     osc.PLL.PLLState   = RCC_PLL_ON;
-    osc.PLL.PLLSource   = RCC_PLLSOURCE_HSE;
+    osc.PLL.PLLSource  = RCC_PLLSOURCE_HSE;
     osc.PLL.PLLM       = 8;    /* VCO input = 8/8 = 1 МГц  */
     osc.PLL.PLLN       = 336;  /* VCO out  = 336 МГц        */
     osc.PLL.PLLP       = RCC_PLLP_DIV2;  /* SYSCLK = 168 МГц */
