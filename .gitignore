@@ -1,0 +1,19 @@
+# Сборка
+build/
+cmake-build-*/
+
+# IDE
+.idea/
+*.swp
+
+# Артефакты
+*.o
+*.a
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+
+# OS
+.DS_Store

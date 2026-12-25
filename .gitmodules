@@ -1,0 +1,38 @@
+# ==============================================================================
+# SDK-зависимости шаблона. Клонируются как сабмодули (НЕ FetchContent, НЕ копии).
+#
+# ВАЖНО ПРО nRF5 SDK: официальный репозиторий NordicSemiconductor/nrf5-sdk
+# УДАЛЁН с GitHub (404) после перехода Nordic на nRF Connect SDK.
+# Здесь используется зеркало greenlsi/nrf5-sdk с полным деревом v17.1.0
+# (проверено: release_notes.txt = "nRF5 SDK v17.1.0",
+#  запиненный commit bd4841e2e9b459b1ac45781807db5cedad2ce633, 2022-03-14).
+# Если у вас есть локальный SDK-zip от Nordic — положите его в sdk/nrf5_sdk
+# и закомментируйте сабмодуль ниже; структура файлов идентична.
+# ==============================================================================
+
+[submodule "sdk/nrf5_sdk"]
+	path = sdk/nrf5_sdk
+	url = https://github.com/greenlsi/nrf5-sdk.git
+	branch = main
+
+# ==============================================================================
+# STM32CubeF4: официальный репозиторий ST. Внутри него ДВА вложенных сабмодуля:
+#   Drivers/STM32F4xx_HAL_Driver          (stm32f4xx_hal_driver)
+#   Drivers/CMSIS/Device/ST/STM32F4xx     (cmsis_device_f4)
+# После `git clone --recursive` они подтянутся сами; если клонировали без
+# --recursive — выполните: git submodule update --init --recursive sdk/stm32_cube_f4
+# ==============================================================================
+
+[submodule "sdk/stm32_cube_f4"]
+	path = sdk/stm32_cube_f4
+	url = https://github.com/STMicroelectronics/STM32CubeF4.git
+	branch = v1.28.0
+
+# ==============================================================================
+# FreeRTOS (появится в Этапе 3):
+#
+# [submodule "sdk/freertos_kernel"]
+#	path = sdk/freertos_kernel
+#	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
+#	branch = V10.5.1
+# ==============================================================================

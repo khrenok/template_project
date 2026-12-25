@@ -1,0 +1,59 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "toolchainFile": "${sourceDir}/cmake/arm-none-eabi-gcc.cmake",
+            "cacheVariables": {
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "nrf52840-debug",
+            "inherits": "base",
+            "displayName": "nRF52840 · bare-metal · Debug",
+            "cacheVariables": {
+                "TARGET": "nrf52840",
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "nrf52840-release",
+            "inherits": "base",
+            "displayName": "nRF52840 · bare-metal · Release (-O2)",
+            "cacheVariables": {
+                "TARGET": "nrf52840",
+                "CMAKE_BUILD_TYPE": "MinSizeRel"
+            }
+        },
+        {
+            "name": "stm32-debug",
+            "inherits": "base",
+            "displayName": "STM32F407 · bare-metal · Debug",
+            "cacheVariables": {
+                "TARGET": "stm32",
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "stm32-release",
+            "inherits": "base",
+            "displayName": "STM32F407 · bare-metal · Release (-Os)",
+            "cacheVariables": {
+                "TARGET": "stm32",
+                "CMAKE_BUILD_TYPE": "MinSizeRel"
+            }
+        }
+    ],
+    "buildPresets": [
+        { "name": "nrf52840-debug", "configurePreset": "nrf52840-debug" },
+        { "name": "nrf52840-release", "configurePreset": "nrf52840-release" },
+        { "name": "stm32-debug", "configurePreset": "stm32-debug" },
+        { "name": "stm32-release", "configurePreset": "stm32-release" }
+    ]
+}
